@@ -58,6 +58,8 @@ export default {
       // Allow OAuth without email verification
       if (account?.provider !== "credentials") return true;
 
+      if (!user.id) return false;
+
       const existingUser = await getUserById(user.id);
 
       // Prevent sign in without email verification
@@ -86,7 +88,7 @@ export default {
       if (token.role && session.user) {
         session.user.role = token.role as UserRole;
       }
-      
+
       if (token.status && session.user) {
         session.user.status = token.status as UserStatus;
       }
@@ -97,7 +99,9 @@ export default {
 
       if (session.user) {
         session.user.name = token.name;
-        session.user.email = token.email;
+        if (token.email) {
+          session.user.email = token.email;
+        }
         session.user.isOAuth = token.isOAuth as boolean;
       }
 
